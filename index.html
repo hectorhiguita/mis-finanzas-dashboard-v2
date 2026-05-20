@@ -475,29 +475,6 @@ footer {
 .auth-btn:hover { transform:scale(1.02); box-shadow:0 4px 20px rgba(245,166,35,0.3); }
 .auth-err { color:var(--red); font-size:0.8rem; margin-top:0.75rem; min-height:1.2rem; }
 
-/* ── SYNC ── */
-.sync-section {
-  margin: 1.25rem auto 0; background:var(--card); border:1px solid var(--border);
-  border-radius:14px; padding:1rem 1.25rem; max-width:560px; text-align:left;
-}
-.sync-title { font-size:0.7rem; color:var(--gold); font-weight:700; margin-bottom:0.75rem; text-transform:uppercase; letter-spacing:.5px; }
-.sync-key-row { display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem; }
-.sync-key-label { font-size:0.72rem; color:var(--muted); white-space:nowrap; }
-.sync-key-val {
-  font-family:monospace; font-size:0.72rem; color:var(--text);
-  background:var(--card2); padding:2px 8px; border-radius:6px;
-  flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:default;
-}
-.sync-actions { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.6rem; }
-.sync-btn {
-  background:var(--card2); border:1px solid var(--border); color:var(--text);
-  padding:0.35rem 0.85rem; border-radius:8px; font-size:0.72rem; cursor:pointer; transition:border-color .2s;
-}
-.sync-btn:hover { border-color:var(--gold); }
-.sync-btn.sync-up   { border-color:rgba(34,197,94,0.4); color:var(--green); }
-.sync-btn.sync-down { border-color:rgba(96,165,250,0.4); color:var(--blue); }
-.sync-status { font-size:0.68rem; color:var(--muted); }
-
 /* ── RESPONSIVE ── */
 @media(max-width:768px){
   header { flex-direction:column; gap:0.75rem; }
@@ -570,7 +547,7 @@ footer {
     <div class="milestones">
       <span>Inicio<br>May 2026</span>
       <span>Nu cerrada<br>Jul 2026</span>
-      <span>BdO TC<br>Dic 2026</span>
+
       <span>BBVA Consumo<br>May 2028</span>
       <span>🏆 Libre<br>Oct 2028</span>
     </div>
@@ -580,7 +557,7 @@ footer {
   <div class="stat-row">
     <div class="stat-card">
       <div class="stat-icon">💀</div>
-      <div class="stat-val" id="s-defeated">0/5</div>
+      <div class="stat-val" id="s-defeated">0/4</div>
       <div class="stat-lbl">Enemigos eliminados</div>
     </div>
     <div class="stat-card">
@@ -689,20 +666,6 @@ footer {
     </label>
     <button class="reset-btn" onclick="resetConfirm()">⚠️ Reiniciar</button>
   </div>
-  <div class="sync-section">
-    <div class="sync-title">☁️ Sincronización Firebase</div>
-    <div class="sync-key-row">
-      <span class="sync-key-label">Clave:</span>
-      <span id="sync-key-display" class="sync-key-val" title="">Inicializando…</span>
-      <button id="btn-copy-key" class="sync-btn" onclick="copySyncKey()">📋 Copiar clave</button>
-      <button class="sync-btn" onclick="importSyncKey()">🔄 Otro dispositivo</button>
-    </div>
-    <div class="sync-actions">
-      <button class="sync-btn sync-up" onclick="syncUp()">☁️ Subir a nube</button>
-      <button class="sync-btn sync-down" onclick="syncDown()">⬇️ Bajar de nube</button>
-    </div>
-    <div id="sync-status" class="sync-status">Iniciando Firebase…</div>
-  </div>
 </footer>
 
 <!-- CHECK-IN MODAL -->
@@ -752,11 +715,6 @@ footer {
   <button class="btn-close-res" onclick="closeResult()">¡Al siguiente mes!</button>
 </div>
 
-<!-- Firebase SDK (compat) -->
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-
 <script>
 // ═══════════════════════════════════════════════════
 //  CONSTANTS
@@ -774,17 +732,12 @@ const DEBTS_DEF = [
     initBal:25923808, payment:2187493, rate:26.73, target:'Jun 2027', color:'#a78bfa'
   },
   {
-    id:'bdo_tc', priority:3, icon:'✈️', name:'BdO VISA LATAM', boss:'El Viajero Deudor',
-    lore:'$26M con cupo excedido. Cae en Dic 2026 con el poder turbo activo desde Sep 2026.',
-    initBal:26279705, payment:1454000, rate:28.02, target:'Dic 2026', color:'#f59e0b'
-  },
-  {
-    id:'bbva_c', priority:4, icon:'🗿', name:'BBVA Consumo', boss:'El Gigante de Hierro',
+    id:'bbva_c', priority:3, icon:'🗿', name:'BBVA Consumo', boss:'El Gigante de Hierro',
     lore:'$122M · El jefe final de las tarjetas. Con abonos intensivos cae en Mayo 2028, no en 2031.',
     initBal:122310023, payment:2873305, rate:28.17, target:'May 2028', color:'#dc2626'
   },
   {
-    id:'bdo_v', priority:5, icon:'🚗', name:'BdO Vehículos', boss:'El Rugido del Motor',
+    id:'bdo_v', priority:4, icon:'🚗', name:'BdO Vehículos', boss:'El Rugido del Motor',
     lore:'$67.5M · El carro. Se aborda último con todo el arsenal liberado de los anteriores.',
     initBal:67557282, payment:1928509, rate:28.02, target:'Oct 2028', color:'#3b82f6'
   }
@@ -795,7 +748,7 @@ const TIMELINE_DEF = [
   { date:'Jul 2026', title:'💀 La Sanguijuela cae', desc:'Nu TC CERRADA — libera $180K/mes', dot:'later', debtId:'nu' },
   { date:'Ago 2026', title:'🔓 Poder desbloqueado', desc:'Medicina baja a $890K → +$1M/mes disponible', dot:'later' },
   { date:'Sep 2026', title:'⚡ Modo Turbo', desc:'HDI termina → +$1.3M/mes. Total $4.5M/mes para abonos', dot:'later' },
-  { date:'Dic 2026', title:'💀 El Viajero Deudor cae', desc:'BdO VISA LATAM CERRADA — libera $1.45M/mes adicional', dot:'later', debtId:'bdo_tc' },
+
   { date:'May 2028', title:'💀 El Gigante de Hierro cae', desc:'BBVA Consumo CERRADO — libera $2.87M/mes adicional', dot:'later', debtId:'bbva_c' },
   { date:'Oct 2028', title:'🏆 LIBERTAD FINANCIERA', desc:'Todas las deudas pagadas. $0 en cuotas. Para siempre.', dot:'later', isFinal:true }
 ];
@@ -807,7 +760,7 @@ const ACHS_DEF = [
   { id:'streak_6',     icon:'⚡', name:'Máquina de Guerra',desc:'6 meses consecutivos en meta',              xp:1000 },
   { id:'streak_12',    icon:'👑', name:'Leyenda Financiera',desc:'12 meses consecutivos en meta',            xp:3000 },
   { id:'nu_done',      icon:'💀', name:'Sin Mora',         desc:'Cerraste la tarjeta Nu',                    xp:1000 },
-  { id:'bdo_done',     icon:'✂️',  name:'Viajero Arruinado',desc:'Cerraste el BdO VISA LATAM',              xp:2000 },
+
   { id:'bbva_done',    icon:'🗿', name:'El Gigante Cayó',  desc:'Cerraste el BBVA Crédito de Consumo',       xp:5000 },
   { id:'all_done',     icon:'🏆', name:'¡LIBERTAD TOTAL!', desc:'Cerraste todas las deudas',                 xp:10000 },
   { id:'ab_5m',        icon:'💰', name:'Cazador Serio',    desc:'$5M acumulados en abonos a capital',        xp:500 },
@@ -833,12 +786,12 @@ function defaultState() {
 
 function load() {
   try {
-    const s = localStorage.getItem('cdd_v2');
+    const s = localStorage.getItem('cdd2_v1');
     return s ? JSON.parse(s) : defaultState();
   } catch(e) { return defaultState(); }
 }
 
-function save() { localStorage.setItem('cdd_v2', JSON.stringify(S)); }
+function save() { localStorage.setItem('cdd2_v1', JSON.stringify(S)); }
 
 let S = load();
 let selDiff = 3;
@@ -929,7 +882,7 @@ function renderFreedom() {
 
 function renderStats() {
   const defeated = S.debts.filter(d => d.status === 'defeated').length;
-  document.getElementById('s-defeated').textContent = defeated + '/5';
+  document.getElementById('s-defeated').textContent = defeated + '/4';
   document.getElementById('s-abonos').textContent = cop(S.totalAbonos);
   const freed = DEBTS_DEF
     .filter(def => debtState(def.id).status === 'defeated')
@@ -1167,7 +1120,6 @@ function submitCheckIn() {
 
   const newAchs = checkAchievements();
   save();
-  syncUp();
   closeModal();
   renderAll();
   showResult(xpGained, defeated, newAchs, ci);
@@ -1198,7 +1150,7 @@ function checkAchievements() {
   check('streak_6', S.streak >= 6);
   check('streak_12', S.streak >= 12);
   check('nu_done', debtState('nu').status === 'defeated');
-  check('bdo_done', debtState('bdo_tc').status === 'defeated');
+
   check('bbva_done', debtState('bbva_c').status === 'defeated');
   check('all_done', S.debts.every(d => d.status === 'defeated'));
   check('ab_5m', S.totalAbonos >= 5000000);
@@ -1346,7 +1298,7 @@ function importData(event) {
 
 function resetConfirm() {
   if (confirm('¿Seguro que quieres reiniciar TODO el progreso? Esta acción no se puede deshacer.')) {
-    localStorage.removeItem('cdd_v2');
+    localStorage.removeItem('cdd2_v1');
     S = defaultState();
     save();
     renderAll();
@@ -1385,111 +1337,6 @@ async function doLogin() {
     document.getElementById('auth-overlay').classList.add('hidden');
   }
 })();
-
-// ═══════════════════════════════════════════════════
-//  FIREBASE SYNC
-// ═══════════════════════════════════════════════════
-
-const FB_CONFIG = {
-  apiKey: "AIzaSyCPeFkm_-llfyN32nsZdQyfKspESwyNG7I",
-  authDomain: "caceria-deudas.firebaseapp.com",
-  projectId: "caceria-deudas",
-  storageBucket: "caceria-deudas.firebasestorage.app",
-  messagingSenderId: "422968886595",
-  appId: "1:422968886595:web:46c7dc31745bcd02399bf6"
-};
-
-let db = null;
-let syncKey = null;
-
-async function initFirebase() {
-  try {
-    firebase.initializeApp(FB_CONFIG);
-    db = firebase.firestore();
-    await firebase.auth().signInAnonymously();
-    syncKey = localStorage.getItem('cdd_sync_key');
-    if (!syncKey) {
-      syncKey = crypto.randomUUID();
-      localStorage.setItem('cdd_sync_key', syncKey);
-    }
-    renderSyncUI();
-    setSyncStatus('☁️ Conectado · listo para sincronizar');
-  } catch(e) {
-    setSyncStatus('⚠️ Sin conexión a Firebase (' + (e.code || e.message) + ')');
-  }
-}
-
-async function syncUp() {
-  if (!db || !syncKey) { setSyncStatus('⚠️ Firebase no disponible'); return; }
-  try {
-    await db.collection('users').doc(syncKey).set({
-      campaign: JSON.parse(localStorage.getItem('cdd_v2') || '{}'),
-      budget:   JSON.parse(localStorage.getItem('budget_v1') || '{}'),
-      syncedAt: new Date().toISOString(),
-      version:  'cdd_v2'
-    });
-    setSyncStatus('✅ Nube actualizada · ' + new Date().toLocaleTimeString('es-CO'));
-  } catch(e) {
-    setSyncStatus('❌ Error al subir: ' + e.message);
-  }
-}
-
-async function syncDown() {
-  if (!db || !syncKey) { setSyncStatus('⚠️ Firebase no disponible'); return; }
-  setSyncStatus('⏳ Descargando...');
-  try {
-    const snap = await db.collection('users').doc(syncKey).get();
-    if (!snap.exists) { setSyncStatus('⚠️ Sin datos en la nube para esta clave'); return; }
-    const data = snap.data();
-    if (data.campaign && Object.keys(data.campaign).length) {
-      localStorage.setItem('cdd_v2', JSON.stringify(data.campaign));
-      S = load();
-    }
-    if (data.budget && Object.keys(data.budget).length) {
-      localStorage.setItem('budget_v1', JSON.stringify(data.budget));
-      loadBS();
-    }
-    renderAll();
-    const fecha = data.syncedAt ? data.syncedAt.slice(0,10) : '?';
-    setSyncStatus('✅ Datos recibidos · última subida: ' + fecha);
-  } catch(e) {
-    setSyncStatus('❌ Error al descargar: ' + e.message);
-  }
-}
-
-function renderSyncUI() {
-  const el = document.getElementById('sync-key-display');
-  if (el && syncKey) {
-    el.textContent = syncKey.slice(0,8) + '…' + syncKey.slice(-4);
-    el.title = syncKey;
-  }
-}
-
-function setSyncStatus(msg) {
-  const el = document.getElementById('sync-status');
-  if (el) el.textContent = msg;
-}
-
-function copySyncKey() {
-  if (!syncKey) return;
-  navigator.clipboard.writeText(syncKey).then(() => {
-    const btn = document.getElementById('btn-copy-key');
-    if (!btn) return;
-    const o = btn.textContent;
-    btn.textContent = '✓ Copiada';
-    setTimeout(() => btn.textContent = o, 2000);
-  });
-}
-
-function importSyncKey() {
-  const newKey = prompt('Pega la clave de sincronización del otro dispositivo:');
-  if (!newKey || newKey.trim().length < 10) return;
-  syncKey = newKey.trim();
-  localStorage.setItem('cdd_sync_key', syncKey);
-  renderSyncUI();
-  setSyncStatus('🔄 Clave actualizada · descargando datos...');
-  syncDown();
-}
 
 // ═══════════════════════════════════════════════════
 //  TABS
@@ -1577,11 +1424,11 @@ let BS = {};
 let bgtMonth = new Date().toISOString().slice(0, 7);
 
 function loadBS() {
-  try { const s = localStorage.getItem('budget_v1'); BS = s ? JSON.parse(s) : {}; }
+  try { const s = localStorage.getItem('budget2_v1'); BS = s ? JSON.parse(s) : {}; }
   catch(e) { BS = {}; }
 }
 
-function saveBS() { localStorage.setItem('budget_v1', JSON.stringify(BS)); }
+function saveBS() { localStorage.setItem('budget2_v1', JSON.stringify(BS)); }
 
 function getItemVal(m, catId, itemId) {
   if (!BS[m]) BS[m] = {};
@@ -1717,7 +1564,6 @@ function saveBudgetData() {
     });
   });
   saveBS();
-  syncUp();
   renderBudget();
   const btn = document.querySelector('.btn-save-budget');
   if (btn) { const o = btn.textContent; btn.textContent = '✅ Guardado'; setTimeout(() => btn.textContent = o, 1500); }
@@ -1730,7 +1576,6 @@ function saveBudgetData() {
 loadBS();
 document.getElementById('bgt-month').value = bgtMonth;
 renderAll();
-initFirebase();
 </script>
 </body>
 </html>
